@@ -1,0 +1,27 @@
+version: "3.9"
+
+services:
+    fastapi-api:
+        build: .
+        container_name: fastapi-api
+        ports:
+            - "8000:8000"
+        environment:
+            - DB_HOST=postgres
+            - DB_PORT=5432
+            - DB_NAME=customers_db
+            - DB_USER=customers_user
+            - DB_PASSWORD=customers_password
+        depends_on:
+            - postgres
+        restart: always
+
+    postgres:
+        image: postgres:16
+        container_name: customers-postgres
+        environment:
+            - POSTGRES_DB=customers_db
+            - POSTGRES_USER=customers_user
+            - POSTGRES_PASSWORD=customers_password
+        ports:
+            - "5432:5432"

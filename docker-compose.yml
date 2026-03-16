@@ -1,0 +1,36 @@
+version: "3.9"
+
+services:
+  mock-customer-server:
+    build: ./mock-customer-server
+    container_name: mock-customer-server
+    ports:
+      - "5000:5000"
+    restart: always
+
+  data-ingestion-fastapi:
+    build: ./data-ingestion-pipeline
+    container_name: data-ingestion-fastapi
+    environment:
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=customers_db
+      - DB_USER=customers_user
+      - DB_PASSWORD=customers_password
+      - MOCK_CUSTOMER_BASE_URL=http://mock-customer-server:5000
+    depends_on:
+      - postgres
+      - mock-customer-server
+    ports:
+      - "8000:8000"
+    restart: always
+
+  postgres:
+    image: postgres:16
+    container_name: customers-postgres
+    environment:
+      - POSTGRES_DB=customers_db
+      - POSTGRES_USER=customers_user
+      - POSTGRES_PASSWORD=customers_password
+    ports:
+      - "5432:5432"
